@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en-GB"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A Very Northridge Xmas</title>
+<link href="https://fonts.googleapis.com/css2?family=Open+Sans:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+:root{--g:#14532d;--r:#a4161a;--gold:#c59b2d;--gt:#735a0f;--bg:#f4f5f7;--line:#e3e5e8}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#1c1c1c;font:400 16px/1.5 "Open Sans",system-ui,sans-serif}
+main{max-width:720px;margin:auto;padding:16px}
+h1{font-weight:300;color:var(--g);font-size:clamp(26px,7vw,40px);margin:8px 0;line-height:1.2}
+h1+div,hr{height:2px;border:0;background:linear-gradient(90deg,var(--r),var(--gold),var(--g))}
+h2{font-size:18px;color:var(--r);font-weight:600;margin:24px 0 8px}
+.card{background:#fff;border-radius:16px;box-shadow:0 1px 3px #0001;padding:12px 16px;margin:8px 0}
+label.row{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);min-height:44px;cursor:pointer}
+label.row:last-child{border:0}input[type=checkbox]{width:22px;height:22px;accent-color:var(--g);flex:none}
+.done span.t{text-decoration:line-through;color:#757575}
+.time{font-weight:600;color:var(--g);white-space:nowrap;min-width:48px}
+small{display:block;color:#595959}
+input:not([type=checkbox]),button{font:inherit;padding:10px;border:1px solid #ccc;border-radius:10px;background:#fff;min-height:44px}
+button{cursor:pointer}nav{display:flex;gap:8px;position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2}
+nav button{flex:1}nav button.on{background:var(--g);color:#fff;border-color:var(--g)}
+.set{display:flex;gap:8px;flex-wrap:wrap;align-items:end}.set>*{flex:1}
+#next{border:2px solid var(--gold)}
+.lane{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:12px}.lane b{width:74px;flex:none;font-weight:600}
+.track{position:relative;flex:1;height:26px;background:var(--bg);border-radius:6px;overflow:hidden}
+.bar{position:absolute;top:2px;bottom:2px;border-radius:4px;background:var(--g);color:#fff;font-size:11px;padding:2px 3px;white-space:nowrap;overflow:hidden}
+.bar.alt{background:var(--r)}
+</style></head><body><main>
+<h1>A Very Northridge Xmas</h1><div></div>
+<small id="status">Connecting...</small>
+<div class="card set">
+<label>Table date<input type="date" id="date"></label>
+<label>Food on table<input type="time" id="time"></label>
+</div>
+<nav><button data-v="tasks" class="on">Tasks</button><button data-v="shop">Shopping</button><button data-v="menu">Menu</button></nav>
+<div id="view"></div>
+</main>
+<script type="module">
+// Minutes are relative to table time on the day. Prep days use clock times.
+const PREP={2:[
+["a","10:00","Do the big shop","Tick items off on the Shopping tab. Defrost pastry in the fridge if frozen."],
+["b","14:00","Roast the beetroot","Fan oven 180°C, foil parcel, 40-45 min. Cool, pat very dry, chill."],
+["c","14:15","Toast walnuts and make the tomato and soy paste","Toast 8 min alongside the beetroot. Chill the paste."],
+["d","15:15","Wilt spinach and squeeze bone dry","Chill in a covered tub."],
+["e","15:45","Make the burnt butter and sage jus","Cool and chill. Reheats on the day with a splash of water."]],
+1:[
+["f","10:00","Make stuffing balls and bake 80%","Fan 180°C for 20-22 min. Cool and chill. Makes 20."],
+["g","11:30","Assemble mac and cheese, do not bake","Loosen the sauce (spare milk) as pasta soaks it up. Top, cover, chill."],
+["h","14:00","Peel and cut potatoes","Keep covered in cold water in the fridge. Do not parboil yet."],
+["i","15:00","Peel and cut parsnips and carrots","Bag and chill."],
+["j","15:30","Trim broccoli and asparagus, zest the lemon","Chill. Keep the lemon for juice."],
+["k","18:00","Lay the table and set out serving dishes","Check cranberry and horseradish are in."]]};
+const DAY=[
+["l",-180,"Assemble both Wellingtons","Glaze, score, add seeds, chill until baking."],
+["m",-120,"Take mac and cheese out of the fridge","Takes the chill off so it bakes through."],
+["E",-105,"Parboil and rough up potatoes","Fresh salted cold water, boil, simmer 8-10 min. Steam dry 5 min, shake, toss in semolina."],
+["n",-90,"Preheat main fan oven to 180°C","Both Wellingtons on one large tray if they fit."],
+["o",-75,"Potato oil into main oven","Two tins, 6 tbsp oil, 5 min to heat."],
+["p",-70,"Potatoes in","Main oven, top and middle shelves. Add rosemary."],
+["q",-55,"Wellingtons in","Main oven, lower shelf. 35-40 min."],
+["r",-50,"Turn potatoes. Preheat top oven to 180°C",""],
+["s",-40,"Mac and cheese into top oven","30-35 min from cold. Convection setting, not grill."],
+["t",-35,"Parsnips and carrots into air fryer","Both baskets, 180°C. Oil and season, do not overfill."],
+["u",-30,"Turn potatoes, shake air fryer",""],
+["v",-24,"Honey and thyme on the veg","Toss in both baskets."],
+["w",-20,"Jus on a low hob. Cranberry and horseradish out","Loosen with hot water, stir now and then."],
+["x",-15,"Wellingtons out to rest. Veg out","Check deep golden first. Cover veg with foil."],
+["y",-14,"Stuffing balls into air fryer","Both baskets, 180°C, 8 min."],
+["z",-12,"Cook broccoli and asparagus","Broccoli 2 min, add asparagus and water, lid 2-3, uncovered 2-3."],
+["A",-8,"Potatoes out, salt them","Extra minutes under cover are fine for the veg, not the potatoes."],
+["B",-6,"Stuffing and mac and cheese out","Season greens with lemon."],
+["C",-4,"Slice Wellingtons and plate up","Serrated knife, 5 slices each."],
+["D",0,"Food on the table. Merry Christmas!","Put the blueberry tart in the cooling oven if you want it warm."]];
+const LANES=[["Main oven",[[-70,-8,"Potatoes"],[-55,-15,"Wellington",1]]],["Top oven",[[-40,-6,"Mac and cheese"]]],["Air fryer",[[-35,-15,"Parsnips, carrots"],[-14,-6,"Stuffing",1]]],["Hob",[[-105,-70,"Parboil"],[-20,-12,"Jus",1],[-12,-4,"Greens"]]]];
+const SHOP={"Produce and herbs":["Raw beetroot, 1.2-1.4kg","Spinach, 100g","Maris Piper or King Edward potatoes, 2.2-2.5kg","Parsnips, 750g","Carrots, 750g","Broccoli or Tenderstem, 500g","Asparagus, 400g","Celery, 2 sticks","Small green apple, 1","Lemon, 1","Fresh sage, 2 packs","Fresh thyme, 2 small packs","Fresh rosemary, 1 small pack"],
+"Chilled and bakery":["Ready-rolled puff pastry, 2 x 320g (check egg-free)","Whole milk, about 1.2L","Unsalted butter, 400g","Extra-mature vegetarian cheddar, 350g","Red Leicester or veggie Gruyère-style, 100g","Cranberry sauce","Horseradish cream (check egg-free)"],
+"Cupboard":["Sun-dried tomatoes in oil, 140g drained","Walnuts, 150g","Cooked peeled chestnuts, 180g","Breadcrumbs and panko, about 300g","Macaroni, 500g","Sesame or nigella seeds","Ground flaxseed","Semolina (optional)"],
+"Check the pantry":["Olive oil and rapeseed oil","Balsamic vinegar","Soy sauce","Apple cider vinegar","Tomato purée","Smoked paprika","Runny honey","Maple syrup or agave","Wholegrain or Dijon mustard","Plain flour","Nutmeg","Chilli flakes","Salt and black pepper","Baking parchment and foil"]};
+const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+let S={date:"2026-12-25",time:"14:00",done:{},extras:{}},view="tasks",save;
+try{Object.assign(S,JSON.parse(localStorage.nx||"{}"))}catch{}
+const local=()=>{try{localStorage.nx=JSON.stringify(S)}catch{}};
+const at=m=>{const d=new Date(S.date+"T"+S.time);d.setMinutes(d.getMinutes()+m);return d};
+const hm=d=>d.toTimeString().slice(0,5);
+const dayName=o=>{const d=new Date(S.date+"T12:00");d.setDate(d.getDate()-o);return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})};
+const row=(id,time,title,note,extra="")=>`<label class="row ${S.done[id]?"done":""}"><input type="checkbox" data-id="${id}" ${S.done[id]?"checked":""}>${time?`<span class="time">${time}</span>`:""}<div style="flex:1"><span class="t">${esc(title)}</span>${note?`<small>${esc(note)}</small>`:""}</div>${extra}</label>`;
+function render(){
+ $("#date").value=S.date;$("#time").value=S.time;
+ let h="";
+ if(view==="tasks"){
+  const all=[...[2,1].flatMap(o=>PREP[o].map(t=>{const d=new Date(S.date+"T"+t[1]);d.setDate(d.getDate()-o);return[t[0],d,t[2]]})),...DAY.map(t=>[t[0],at(t[1]),t[2]])];
+  const n=all.find(t=>!S.done[t[0]]),count=all.filter(t=>S.done[t[0]]).length;
+  h+=`<div class="card" id="next"><small>${count} of ${all.length} done. Next up</small><b>${n?esc(n[2]):"All done. Enjoy!"}</b>${n?`<small>${n[1].toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})} at ${hm(n[1])}</small>`:""}</div>`;
+  for(const o of[2,1])h+=`<h2>${dayName(o)}</h2><div class="card">${PREP[o].map(t=>row(t[0],t[1],t[2],t[3])).join("")}</div>`;
+  h+=`<h2>${dayName(0)}</h2><div class="card"><small>Appliance plan, ${hm(at(-105))} to ${hm(at(0))}</small>${LANES.map(([l,b])=>`<div class="lane"><b>${l}</b><div class="track">${b.map(([s,e,t,a])=>`<div class="bar ${a?"alt":""}" style="left:${(s+105)/1.05}%;width:${(e-s)/1.05}%" title="${t} ${hm(at(s))}-${hm(at(e))}">${t}</div>`).join("")}</div></div>`).join("")}</div><div class="card">${DAY.map(t=>row(t[0],hm(at(t[1])),t[2],t[3])).join("")}</div>`;
+ }else if(view==="shop"){
+  for(const[c,items]of Object.entries(SHOP))h+=`<h2>${c}</h2><div class="card">${items.map(i=>row("s_"+i.replace(/\W/g,""),"",i)).join("")}</div>`;
+  h+=`<h2>Extras</h2><div class="card">${Object.entries(S.extras).filter(e=>e[1]).map(([k,v])=>row(k,"",v,"",`<button data-del="${k}" aria-label="Remove">✕</button>`)).join("")||"<small>Nothing added yet.</small>"}</div><div class="card set"><input id="new" placeholder="Add an item"><button id="add">Add item</button></div>`;
+ }else h=`<div class="card">${["Beetroot Wellingtons x2","Sage and chestnut stuffing balls","Roast potatoes","Cheddar and mustard mac and cheese","Honey-roast parsnips and carrots","Broccoli and asparagus with lemon","Burnt butter and sage jus","Cranberry sauce and horseradish cream","Blueberry tart (from mother-in-law)"].map(x=>`<p>${x}</p>`).join("<hr>")}</div><small>Serves 10. Vegetarian and Swaminarayan-friendly.</small>`;
+ if(view!=="menu")h+=`<p><button id="reset">Untick everything</button></p>`;
+ $("#view").innerHTML=h;
+}
+function set(group,key,val){
+ if(group)S[group][key]=val;else S[key]=val;
+ local();render();save?.(group?{[group]:{[key]:val}}:{[key]:val});
+}
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset.id)set("done",t.dataset.id,t.checked);
+ else if((t.id==="date"||t.id==="time")&&t.value)set(null,t.id,t.value);});
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.dataset.v){view=t.dataset.v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===t));render()}
+ if(t.dataset.del){e.preventDefault();set("extras",t.dataset.del,null)}
+ if(t.id==="add"&&$("#new").value.trim())set("extras","x"+Date.now(),$("#new").value.trim());
+ if(t.id==="reset"&&confirm("Untick everything on this tab for everyone?")){[...document.querySelectorAll("#view input[data-id]:checked")].forEach(c=>set("done",c.dataset.id,false))}});
+render();
+try{
+ const V="https://www.gstatic.com/firebasejs/11.0.2/firebase-";
+ const[{initializeApp},{getAuth,signInAnonymously},{getFirestore,doc,onSnapshot,setDoc}]=await Promise.all([import(V+"app.js"),import(V+"auth.js"),import(V+"firestore.js")]);
+ const app=initializeApp({apiKey:"AIzaSyB1BXp0PrZ7Da0xQR5oSS3zGbKt9aYWufw",authDomain:"a-very-northridge-xmas.firebaseapp.com",projectId:"a-very-northridge-xmas",storageBucket:"a-very-northridge-xmas.firebasestorage.app",messagingSenderId:"381919030337",appId:"1:381919030337:web:65988c370dac2ee11daac0"});
+ await signInAnonymously(getAuth(app));
+ const ref=doc(getFirestore(app),"planner","xmas2026");
+ const fail=()=>$("#status").textContent="Not syncing - check Firestore rules. Changes stay on this phone.";
+ save=p=>setDoc(ref,p,{merge:true}).catch(fail);
+ onSnapshot(ref,s=>{if(s.exists()){const d=s.data();S={date:d.date||S.date,time:d.time||S.time,done:d.done||{},extras:d.extras||{}};local();if(document.activeElement?.id!=="new")render()}$("#status").textContent="Connected - shared live"},fail);
+}catch(e){console.error(e);$("#status").textContent="Not connected - changes stay on this phone only."}
+</script></body></html>
