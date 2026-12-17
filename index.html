@@ -23,6 +23,11 @@ nav button{flex:1}nav button.on{background:var(--g);color:#fff;border-color:var(
 .track{position:relative;flex:1;height:26px;background:var(--bg);border-radius:6px;overflow:hidden}
 .bar{position:absolute;top:2px;bottom:2px;border-radius:4px;background:var(--g);color:#fff;font-size:11px;padding:2px 3px;white-space:nowrap;overflow:hidden}
 .bar.alt{background:var(--r)}
+.task{border-radius:12px;padding:4px 10px 8px;margin:8px 0}.task label.row{border:0}
+.chip{display:inline-block;color:#fff;font-size:12px;font-weight:600;border-radius:20px;padding:2px 10px;margin:0 4px 4px 0}
+summary{cursor:pointer;font-weight:600;padding:8px 0}ol,ul{padding-left:20px;margin:6px 0 12px}li{margin:4px 0}
+#finish{display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;background:#fff8e1;border:4px solid var(--gold);border-radius:16px;padding:24px 12px;margin:20px 0;cursor:pointer}
+#finish strong{font-size:clamp(22px,6vw,32px);color:var(--r)}#finish input{width:44px;height:44px}#finish.yes{background:#e3f1e6;border-color:var(--g)}
 </style></head><body><main>
 <h1>A Very Northridge Xmas</h1><div></div>
 <small id="status">Connecting...</small>
@@ -30,7 +35,7 @@ nav button{flex:1}nav button.on{background:var(--g);color:#fff;border-color:var(
 <label>Table date<input type="date" id="date"></label>
 <label>Food on table<input type="time" id="time"></label>
 </div>
-<nav><button data-v="tasks" class="on">Tasks</button><button data-v="shop">Shopping</button><button data-v="menu">Menu</button></nav>
+<nav><button data-v="tasks" class="on">Tasks</button><button data-v="shop">Shopping</button><button data-v="menu">Recipes</button></nav>
 <div id="view"></div>
 </main>
 <script type="module">
@@ -69,9 +74,52 @@ const DAY=[
 ["B",-6,"Stuffing and mac and cheese out","Season greens with lemon."],
 ["C",-4,"Slice Wellingtons and plate up","Serrated knife, 5 slices each."],
 ["D",0,"Food on the table. Merry Christmas!","Put the blueberry tart in the cooling oven if you want it warm."]];
-const LANES=[["Main oven",[[-70,-8,"Potatoes"],[-55,-15,"Wellington",1]]],["Top oven",[[-40,-6,"Mac and cheese"]]],["Air fryer",[[-35,-15,"Parsnips, carrots"],[-14,-6,"Stuffing",1]]],["Hob",[[-105,-70,"Parboil"],[-20,-12,"Jus",1],[-12,-4,"Greens"]]]];
+// Dish: [name, colour, ingredients]
+const DISH={
+w:["Wellington","#7b1e5a","1.2-1.4kg raw beetroot; 2 tbsp olive oil; 1 tbsp balsamic; 1 tbsp chopped rosemary or thyme; 140g drained sun-dried tomatoes; 150g walnuts; 1.5 tbsp soy sauce; 1 tbsp tomato purée; 1 tsp smoked paprika; 1 tbsp thyme leaves (or 1 tsp dried); 3-4 tbsp breadcrumbs; 100g spinach; 2 x 320g puff pastry; 2 tbsp flour; 3 tbsp milk; 1 tsp maple syrup; 1 tbsp sesame or nigella seeds; salt, pepper"],
+s:["Stuffing balls","#5d4037","200g breadcrumbs; 180g cooked chestnuts; 2 celery sticks; 1 small green apple; 75g unsalted butter; large handful sage; 1 tbsp thyme leaves; 100ml hot water or allium-free stock; 1 tbsp ground flaxseed + 3 tbsp warm water; zest of 1/2 lemon; salt, pepper"],
+p:["Roast potatoes","#1565c0","2.2-2.5kg Maris Piper or King Edward; 6 tbsp oil; 2 tbsp semolina or flour; 2 rosemary sprigs; flaky salt, pepper"],
+m:["Mac and cheese","#8a6100","500g macaroni; 80g unsalted butter; 80g plain flour; 1L whole milk, plus 100ml spare; 350g vegetarian extra-mature cheddar; 100g Red Leicester or veggie Gruyère-style; 2 tsp wholegrain or Dijon mustard; pinch nutmeg; 50g breadcrumbs; salt, pepper"],
+v:["Parsnips and carrots","#c43e00","750g parsnips; 750g carrots; 3 tbsp olive oil; 3 tbsp runny honey; 1 tbsp thyme leaves; salt, pepper"],
+b:["Greens","#2e7d32","500g broccoli; 400g asparagus; 2 tbsp olive oil (or 1 oil + 1 butter); 3-4 tbsp water; 1/2 lemon; chilli flakes (optional); salt, pepper"],
+j:["Sage jus","#5b3fa0","140g unsalted butter; 15-20 sage leaves; 2 tbsp plain flour; 500ml hot water or allium-free stock; 100ml milk; 2 tbsp light soy; 1 tbsp cider vinegar; 1 tsp maple syrup or honey (optional); pepper"],
+g:["General","#555555",""]};
+// Task: [dish keys, method (steps split by |)]
+const HOW={
+a:["g","Work through the Shopping tab.|If the pastry is frozen, move it to the fridge to defrost."],
+b:["w","Heat main oven to 180°C fan.|Peel and trim the beetroot. Halve or quarter into thick, even chunks (keep small ones whole).|Toss with 2 tbsp oil, 1 tbsp balsamic, the rosemary or thyme, salt and pepper.|Wrap tightly in foil on a tray. Roast 40-45 min until a knife slides in.|Unwrap, cool completely, pat very dry with kitchen paper. Chill."],
+c:["w","Spread 150g walnuts on a tray, toast about 8 min, cool and chop finely.|Drain 140g sun-dried tomatoes well.|Pulse in a food processor with 1.5 tbsp soy, 1 tbsp tomato purée, 1 tsp smoked paprika and the thyme to a thick paste.|Tip into a bowl, stir in walnuts and 3-4 tbsp breadcrumbs. Cover and chill."],
+d:["w","Put 100g spinach in a pan with a splash of water over medium heat for 1-2 min until wilted.|Cool, then squeeze in a clean tea towel until no more liquid comes out. Chill covered."],
+e:["j","Melt 140g butter in a large pan over medium heat. Swirl 4-5 min until the solids turn hazelnut brown and smell nutty.|Add 15-20 sage leaves and sizzle 30-45 seconds.|Sprinkle in 2 tbsp flour and whisk 1 min until smooth and bubbling.|Add 500ml hot water and 100ml milk a splash at a time, whisking constantly.|Stir in 2 tbsp soy, 1 tbsp cider vinegar, maple syrup if using and plenty of pepper.|Simmer 5-7 min until it coats the back of a spoon. Taste, adjust, strain out sage if you like.|Cool and chill."],
+f:["s","Heat main oven to 180°C fan.|Mix 1 tbsp flaxseed with 3 tbsp warm water and leave 5 min.|Melt 50g butter, add finely diced celery and a pinch of salt, cook 8-10 min until soft. Stir in chopped sage and thyme for 1 min.|In a big bowl mix breadcrumbs, finely chopped chestnuts, grated apple, lemon zest, the celery mix, salt and pepper.|Add 100ml hot water or stock and the flax gel. Mix until it holds when squeezed (add a splash of water if dry).|Roll 20 golf balls onto a lined tray. Melt 25g butter and brush over.|Bake 20-22 min (80% done). Cool and chill."],
+g:["m","Boil 500g macaroni in salted water for 2 min less than the packet says. Drain well.|Warm 1L milk. In a large pan melt 80g butter, whisk in 80g flour and cook 2 min.|Add the milk gradually, whisking, 5-6 min until smooth and thick.|Off the heat stir in 260g cheddar, all the Red Leicester, mustard, nutmeg, salt and pepper until melted.|Fold in the pasta, plus up to 100ml spare milk so it stays loose.|Tip into a large ovenproof dish, top with 90g cheddar and 50g breadcrumbs.|Cool, cover and chill. Do not bake yet."],
+h:["p","Peel 2.2-2.5kg potatoes and cut into even chunks.|Cover with cold water and keep in the fridge. Do not parboil yet."],
+i:["v","Peel parsnips and carrots, cut into even batons. Cut out woody parsnip cores.|Bag and chill."],
+j:["bs","Cut large broccoli florets into bite-size pieces.|Snap the woody ends off the asparagus.|Chill both. Lemon zest for the stuffing is already used, keep half a lemon plus its zest for the greens."],
+k:["g","Lay the table, set out serving dishes and spoons.|Check you have cranberry sauce and horseradish."],
+l:["w","Line a large tray with parchment. Whisk 3 tbsp milk with 1 tsp maple syrup for the glaze.|Unroll one pastry sheet on a floured surface.|Spread half the paste down the middle third, leaving 2cm at each end.|Lay half the spinach on top, then pack half the dry beetroot into a tight log.|Brush edges with glaze, fold the sides over, seal, tuck ends under and flip seam-side down onto the tray.|Repeat with the second sheet.|Brush both with glaze, lightly criss-cross with the back of a knife, sprinkle seeds. Chill."],
+m:["m","Take the dish out of the fridge and leave it covered on the side."],
+E:["p","Drain the potatoes, cover with fresh cold salted water in a large pan.|Bring to the boil, then simmer 8-10 min until the edges start to soften.|Drain, steam dry in the colander for 5 min.|Back in the pan, lid on, shake hard to rough up the edges. Toss with 2 tbsp semolina or flour."],
+n:["w","Set the main oven to 180°C fan (200°C conventional). Arrange shelves: top and middle for potatoes, lower for Wellingtons."],
+o:["p","Put 3 tbsp oil in each of two roasting tins and heat in the oven for 5 min."],
+p:["p","Carefully tip the potatoes into the hot oil and turn to coat.|Add 2 rosemary sprigs. Roast on the top and middle shelves."],
+q:["w","Put the Wellington tray on the lower shelf. Bake 35-40 min until deep golden and crisp."],
+r:["pm","Turn the potatoes.|Heat the top oven to 180°C, grill off."],
+s:["m","Put the mac and cheese in the top oven for 30-35 min until bubbling and golden. Cover loosely if it browns too fast."],
+t:["v","Toss batons with 3 tbsp oil, salt and pepper.|Split between both baskets, 180°C for 20 min."],
+u:["pv","Turn the potatoes.|Shake both air fryer baskets."],
+v:["v","Add 3 tbsp honey and 1 tbsp thyme, split between baskets. Toss well and carry on cooking."],
+w:["j","Reheat the jus gently on a low hob, loosening with a splash of hot water. Stir now and then.|Put cranberry sauce and horseradish on the table."],
+x:["wv","Take the Wellingtons out and leave to rest for at least 10 min.|Tip the parsnips and carrots into a dish and cover with foil."],
+y:["s","Put the stuffing balls in both baskets, 180°C for 8 min until hot and crisp."],
+z:["b","Heat 2 tbsp oil in your widest pan on medium-high. Add broccoli and salt, toss 2 min.|Add asparagus and 3-4 tbsp water, lid on, steam 2-3 min.|Lid off, cook 2-3 min until the water has gone and the edges char."],
+A:["p","Take the potatoes out and sprinkle with flaky salt."],
+B:["smb","Take out the stuffing and mac and cheese.|Finish the greens with the juice and zest of 1/2 lemon, pepper and chilli flakes."],
+C:["w","Slice each Wellington into 5 with a serrated knife.|Pour the jus into a jug and carry everything through."],
+D:["g",""]};
+const LANES=[["Main oven",[[-70,-8,"Potatoes","p"],[-55,-15,"Wellington","w"]]],["Top oven",[[-40,-6,"Mac and cheese","m"]]],["Air fryer",[[-35,-15,"Parsnips, carrots","v"],[-14,-6,"Stuffing","s"]]],["Hob",[[-105,-70,"Parboil","p"],[-20,-12,"Jus","j"],[-12,-4,"Greens","b"]]]];
 const SHOP={"Produce and herbs":["Raw beetroot, 1.2-1.4kg","Spinach, 100g","Maris Piper or King Edward potatoes, 2.2-2.5kg","Parsnips, 750g","Carrots, 750g","Broccoli or Tenderstem, 500g","Asparagus, 400g","Celery, 2 sticks","Small green apple, 1","Lemon, 1","Fresh sage, 2 packs","Fresh thyme, 2 small packs","Fresh rosemary, 1 small pack"],
-"Chilled and bakery":["Ready-rolled puff pastry, 2 x 320g (check egg-free)","Whole milk, about 1.2L","Unsalted butter, 400g","Extra-mature vegetarian cheddar, 350g","Red Leicester or veggie Gruyère-style, 100g","Cranberry sauce","Horseradish cream (check egg-free)"],
+"Chilled and bakery":["Ready-rolled puff pastry, 2 x 320g (check egg-free)","Whole milk, about 1.5L","Unsalted butter, 400g","Extra-mature vegetarian cheddar, 350g","Red Leicester or veggie Gruyère-style, 100g","Cranberry sauce","Horseradish cream (check egg-free)"],
 "Cupboard":["Sun-dried tomatoes in oil, 140g drained","Walnuts, 150g","Cooked peeled chestnuts, 180g","Breadcrumbs and panko, about 300g","Macaroni, 500g","Sesame or nigella seeds","Ground flaxseed","Semolina (optional)"],
 "Check the pantry":["Olive oil and rapeseed oil","Balsamic vinegar","Soy sauce","Apple cider vinegar","Tomato purée","Smoked paprika","Runny honey","Maple syrup or agave","Wholegrain or Dijon mustard","Plain flour","Nutmeg","Chilli flakes","Salt and black pepper","Baking parchment and foil"]};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
@@ -81,6 +129,10 @@ const local=()=>{try{localStorage.nx=JSON.stringify(S)}catch{}};
 const at=m=>{const d=new Date(S.date+"T"+S.time);d.setMinutes(d.getMinutes()+m);return d};
 const hm=d=>d.toTimeString().slice(0,5);
 const dayName=o=>{const d=new Date(S.date+"T12:00");d.setDate(d.getDate()-o);return d.toLocaleDateString("en-GB",{weekday:"long",day:"numeric",month:"long"})};
+const chips=k=>[...k].map(c=>`<span class="chip" style="background:${DISH[c][1]}">${DISH[c][0]}</span>`).join("");
+const open=new Set();
+const steps=t=>`<ol>${t.split("|").map(x=>`<li>${esc(x)}</li>`).join("")}</ol>`;
+const task=(id,time,title)=>{const[k,m]=HOW[id];return`<div class="task" style="background:${DISH[k[0]][1]}12">${row(id,time,title,"")}<div>${chips(k)}</div><details data-o="${id}" ${open.has(id)?"open":""}><summary>How to do it</summary>${steps(m)}</details></div>`};
 const row=(id,time,title,note,extra="")=>`<label class="row ${S.done[id]?"done":""}"><input type="checkbox" data-id="${id}" ${S.done[id]?"checked":""}>${time?`<span class="time">${time}</span>`:""}<div style="flex:1"><span class="t">${esc(title)}</span>${note?`<small>${esc(note)}</small>`:""}</div>${extra}</label>`;
 function render(){
  $("#date").value=S.date;$("#time").value=S.time;
@@ -89,12 +141,14 @@ function render(){
   const all=[...[2,1].flatMap(o=>PREP[o].map(t=>{const d=new Date(S.date+"T"+t[1]);d.setDate(d.getDate()-o);return[t[0],d,t[2]]})),...DAY.map(t=>[t[0],at(t[1]),t[2]])];
   const n=all.find(t=>!S.done[t[0]]),count=all.filter(t=>S.done[t[0]]).length;
   h+=`<div class="card" id="next"><small>${count} of ${all.length} done. Next up</small><b>${n?esc(n[2]):"All done. Enjoy!"}</b>${n?`<small>${n[1].toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"})} at ${hm(n[1])}</small>`:""}</div>`;
-  for(const o of[2,1])h+=`<h2>${dayName(o)}</h2><div class="card">${PREP[o].map(t=>row(t[0],t[1],t[2],t[3])).join("")}</div>`;
-  h+=`<h2>${dayName(0)}</h2><div class="card"><small>Appliance plan, ${hm(at(-105))} to ${hm(at(0))}</small>${LANES.map(([l,b])=>`<div class="lane"><b>${l}</b><div class="track">${b.map(([s,e,t,a])=>`<div class="bar ${a?"alt":""}" style="left:${(s+105)/1.05}%;width:${(e-s)/1.05}%" title="${t} ${hm(at(s))}-${hm(at(e))}">${t}</div>`).join("")}</div></div>`).join("")}</div><div class="card">${DAY.map(t=>row(t[0],hm(at(t[1])),t[2],t[3])).join("")}</div>`;
+  h+=`<p>${Object.keys(DISH).map(chips).join("")}</p>`;
+  for(const o of[2,1])h+=`<h2>${dayName(o)}</h2><div class="card">${PREP[o].map(t=>task(t[0],t[1],t[2])).join("")}</div>`;
+  h+=`<h2>${dayName(0)}</h2><div class="card"><small>Appliance plan, ${hm(at(-105))} to ${hm(at(0))}</small>${LANES.map(([l,b])=>`<div class="lane"><b>${l}</b><div class="track">${b.map(([s,e,t,c])=>`<div class="bar" style="background:${DISH[c][1]};left:${(s+105)/1.05}%;width:${(e-s)/1.05}%" title="${t} ${hm(at(s))}-${hm(at(e))}">${t}</div>`).join("")}</div></div>`).join("")}</div><div class="card">${DAY.slice(0,-1).map(t=>task(t[0],hm(at(t[1])),t[2])).join("")}</div><label id="finish" class="${S.done.D?"yes":""}"><span>Finish line, ${hm(at(0))}</span><strong>🎄 FOOD ON THE TABLE 🎄</strong><input type="checkbox" data-id="D" ${S.done.D?"checked":""}><span>${S.done.D?"Finished. Merry Christmas!":"Tick when everyone is served"}</span></label><small>Want the blueberry tart warm? Put it in the cooling oven now.</small>`;
  }else if(view==="shop"){
   for(const[c,items]of Object.entries(SHOP))h+=`<h2>${c}</h2><div class="card">${items.map(i=>row("s_"+i.replace(/\W/g,""),"",i)).join("")}</div>`;
   h+=`<h2>Extras</h2><div class="card">${Object.entries(S.extras).filter(e=>e[1]).map(([k,v])=>row(k,"",v,"",`<button data-del="${k}" aria-label="Remove">✕</button>`)).join("")||"<small>Nothing added yet.</small>"}</div><div class="card set"><input id="new" placeholder="Add an item"><button id="add">Add item</button></div>`;
- }else h=`<div class="card">${["Beetroot Wellingtons x2","Sage and chestnut stuffing balls","Roast potatoes","Cheddar and mustard mac and cheese","Honey-roast parsnips and carrots","Broccoli and asparagus with lemon","Burnt butter and sage jus","Cranberry sauce and horseradish cream","Blueberry tart (from mother-in-law)"].map(x=>`<p>${x}</p>`).join("<hr>")}</div><small>Serves 10. Vegetarian and Swaminarayan-friendly.</small>`;
+ }else h=Object.entries(DISH).filter(([k])=>k!=="g").map(([k,d])=>`<h2 style="color:${d[1]}">${d[0]}</h2><div class="card"><b>Ingredients</b><ul>${d[2].split("; ").map(x=>`<li>${esc(x)}</li>`).join("")}</ul><b>Method</b>${[...[2,1].flatMap(o=>PREP[o].map(t=>[t,dayName(o)+", "+t[1]])),...DAY.map(t=>[t,"On the day, "+hm(at(t[1]))])].filter(([t])=>HOW[t[0]][0].includes(k)).map(([t,w])=>`<small>${w}: ${t[2]}</small>${steps(HOW[t[0]][1])}`).join("")}</div>`).join("")+"<small>Serves 10. Vegetarian and Swaminarayan-friendly. Blueberry tart from mother-in-law.</small>";
+
  if(view!=="menu")h+=`<p><button id="reset">Untick everything</button></p>`;
  $("#view").innerHTML=h;
 }
@@ -110,6 +164,7 @@ document.addEventListener("click",e=>{const t=e.target;
  if(t.dataset.del){e.preventDefault();set("extras",t.dataset.del,null)}
  if(t.id==="add"&&$("#new").value.trim())set("extras","x"+Date.now(),$("#new").value.trim());
  if(t.id==="reset"&&confirm("Untick everything on this tab for everyone?")){[...document.querySelectorAll("#view input[data-id]:checked")].forEach(c=>set("done",c.dataset.id,false))}});
+document.addEventListener("toggle",e=>{const id=e.target.dataset.o;if(id)e.target.open?open.add(id):open.delete(id)},true);
 render();
 try{
  const V="https://www.gstatic.com/firebasejs/11.0.2/firebase-";
