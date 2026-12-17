@@ -154,4 +154,26 @@ function render(){
 }
 function set(group,key,val){
  if(group)S[group][key]=val;else S[key]=val;
- local();r
+ local();render();save?.(group?{[group]:{[key]:val}}:{[key]:val});
+}
+document.addEventListener("change",e=>{const t=e.target;
+ if(t.dataset.id)set("done",t.dataset.id,t.checked);
+ else if((t.id==="date"||t.id==="time")&&t.value)set(null,t.id,t.value);});
+document.addEventListener("click",e=>{const t=e.target;
+ if(t.dataset.v){view=t.dataset.v;document.querySelectorAll("nav button").forEach(b=>b.classList.toggle("on",b===t));render()}
+ if(t.dataset.del){e.preventDefault();set("extras",t.dataset.del,null)}
+ if(t.id==="add"&&$("#new").value.trim())set("extras","x"+Date.now(),$("#new").value.trim());
+ if(t.id==="reset"&&confirm("Untick everything on this tab for everyone?")){[...document.querySelectorAll("#view input[data-id]:checked")].forEach(c=>set("done",c.dataset.id,false))}});
+document.addEventListener("toggle",e=>{const id=e.target.dataset.o;if(id)e.target.open?open.add(id):open.delete(id)},true);
+render();
+try{
+ const V="https://www.gstatic.com/firebasejs/11.0.2/firebase-";
+ const[{initializeApp},{getAuth,signInAnonymously},{getFirestore,doc,onSnapshot,setDoc}]=await Promise.all([import(V+"app.js"),import(V+"auth.js"),import(V+"firestore.js")]);
+ const app=initializeApp({apiKey:"AIzaSyB1BXp0PrZ7Da0xQR5oSS3zGbKt9aYWufw",authDomain:"a-very-northridge-xmas.firebaseapp.com",projectId:"a-very-northridge-xmas",storageBucket:"a-very-northridge-xmas.firebasestorage.app",messagingSenderId:"381919030337",appId:"1:381919030337:web:65988c370dac2ee11daac0"});
+ await signInAnonymously(getAuth(app));
+ const ref=doc(getFirestore(app),"planner","xmas2026");
+ const fail=()=>$("#status").textContent="Not syncing - check Firestore rules. Changes stay on this phone.";
+ save=p=>setDoc(ref,p,{merge:true}).catch(fail);
+ onSnapshot(ref,s=>{if(s.exists()){const d=s.data();S={date:d.date||S.date,time:d.time||S.time,done:d.done||{},extras:d.extras||{}};local();if(document.activeElement?.id!=="new")render()}$("#status").textContent="Connected - shared live"},fail);
+}catch(e){console.error(e);$("#status").textContent="Not connected - changes stay on this phone only."}
+</script></body></html>
