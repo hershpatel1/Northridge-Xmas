@@ -44,6 +44,7 @@ const PREP={2:[
 ["a","10:00","Do the big shop","Tick items off on the Shopping tab. Defrost pastry in the fridge if frozen."],
 ["b","14:00","Roast the beetroot","Fan oven 180°C, foil parcel, 40-45 min. Cool, pat very dry, chill."],
 ["c","14:15","Toast walnuts and make the tomato and soy paste","Toast 8 min alongside the beetroot. Chill the paste."],
+["F","14:30","Roast and peel the chestnuts","Same hot oven as the beetroot. Peel while warm."],
 ["d","15:15","Wilt spinach and squeeze bone dry","Chill in a covered tub."],
 ["e","15:45","Make the burnt butter and sage jus","Cool and chill. Reheats on the day with a splash of water."]],
 1:[
@@ -77,7 +78,7 @@ const DAY=[
 // Dish: [name, colour, ingredients]
 const DISH={
 w:["Wellington","#7b1e5a","1.2-1.4kg raw beetroot; 2 tbsp olive oil; 1 tbsp balsamic; 1 tbsp chopped rosemary or thyme; 140g drained sun-dried tomatoes; 150g walnuts; 1.5 tbsp soy sauce; 1 tbsp tomato purée; 1 tsp smoked paprika; 1 tbsp thyme leaves (or 1 tsp dried); 3-4 tbsp breadcrumbs; 100g spinach; 2 x 320g puff pastry; 2 tbsp flour; 3 tbsp milk; 1 tsp maple syrup; 1 tbsp sesame or nigella seeds; salt, pepper"],
-s:["Stuffing balls","#5d4037","200g breadcrumbs; 180g cooked chestnuts; 2 celery sticks; 1 small green apple; 75g unsalted butter; large handful sage; 1 tbsp thyme leaves; 100ml hot water or allium-free stock; 1 tbsp ground flaxseed + 3 tbsp warm water; zest of 1/2 lemon; salt, pepper"],
+s:["Stuffing balls","#5d4037","200g breadcrumbs; 180g peeled roasted chestnuts (about 350g raw in shells); 2 celery sticks; 1 small green apple; 75g unsalted butter; large handful sage; 1 tbsp thyme leaves; 100ml hot water or allium-free stock; 1 tbsp ground flaxseed + 3 tbsp warm water; zest of 1/2 lemon; salt, pepper"],
 p:["Roast potatoes","#1565c0","2.2-2.5kg Maris Piper or King Edward; 6 tbsp oil; 2 tbsp semolina or flour; 2 rosemary sprigs; flaky salt, pepper"],
 m:["Mac and cheese","#8a6100","500g macaroni; 80g unsalted butter; 80g plain flour; 1L whole milk, plus 100ml spare; 350g vegetarian extra-mature cheddar; 100g Red Leicester or veggie Gruyère-style; 2 tsp wholegrain or Dijon mustard; pinch nutmeg; 50g breadcrumbs; salt, pepper"],
 v:["Parsnips and carrots","#c43e00","750g parsnips; 750g carrots; 3 tbsp olive oil; 3 tbsp runny honey; 1 tbsp thyme leaves; salt, pepper"],
@@ -86,7 +87,8 @@ j:["Sage jus","#5b3fa0","140g unsalted butter; 15-20 sage leaves; 2 tbsp plain f
 g:["General","#555555",""]};
 // Task: [dish keys, method (steps split by |)]
 const HOW={
-a:["g","Work through the Shopping tab.|If the pastry is frozen, move it to the fridge to defrost."],
+F:["s","Oven still at 180°C fan from the beetroot (if not, preheat 10-15 min).|Discard any chestnuts that feel light, rattle or have mould.|With a small sharp knife, cut a deep cross through the shell on the flat side of each one. Unscored chestnuts can burst.|Spread on a tray and roast 20-25 min until the shells curl back at the cross.|Wrap in a tea towel for 5 min to steam.|Peel while still warm, removing the shell and the papery brown inner skin. If they cool and go hard to peel, put them back in the oven for 3-4 min.|Weigh out about 180g. Cool, then chill in a covered tub."],
+a:["g","Work through the Shopping tab. This task ticks itself once every shopping item is ticked.|If the pastry is frozen, move it to the fridge to defrost."],
 b:["w","Preheat main fan oven to 180°C (allow 10-15 min).|Peel and trim the beetroot. Halve or quarter into thick, even chunks (keep small ones whole).|Toss with 2 tbsp oil, 1 tbsp balsamic, the rosemary or thyme, salt and pepper.|Wrap tightly in foil on a tray. Roast 40-45 min until a knife slides in.|Unwrap, cool completely, pat very dry with kitchen paper. Chill."],
 c:["w","Main fan oven at 180°C, already hot from the beetroot (if not, preheat 10-15 min).|Spread 150g walnuts on a dry tray. Toast on a spare shelf for 6-8 min, checking at 6 as they burn quickly. Cool and chop finely.|Drain 140g sun-dried tomatoes well.|Pulse in a food processor with 1.5 tbsp soy, 1 tbsp tomato purée, 1 tsp smoked paprika and the thyme to a thick paste.|Tip into a bowl, stir in walnuts and 3-4 tbsp breadcrumbs. Cover and chill."],
 d:["w","Put 100g spinach in a pan with a splash of water over a medium hob for 1-2 min until wilted.|Cool, then squeeze in a clean tea towel until no more liquid comes out. Chill covered."],
@@ -120,7 +122,7 @@ D:["g",""]};
 const LANES=[["Main oven",[[-70,-8,"Potatoes","p"],[-55,-15,"Wellington","w"]]],["Top oven",[[-40,-6,"Mac and cheese","m"]]],["Air fryer",[[-35,-15,"Parsnips, carrots","v"],[-14,-6,"Stuffing","s"]]],["Hob",[[-105,-70,"Parboil","p"],[-20,-12,"Jus","j"],[-12,-4,"Greens","b"]]]];
 const SHOP={"Produce and herbs":["Raw beetroot, 1.2-1.4kg","Spinach, 100g","Maris Piper or King Edward potatoes, 2.2-2.5kg","Parsnips, 750g","Carrots, 750g","Broccoli or Tenderstem, 500g","Asparagus, 400g","Celery, 2 sticks","Small green apple, 1","Lemon, 1","Fresh sage, 2 packs","Fresh thyme, 2 small packs","Fresh rosemary, 1 small pack"],
 "Chilled and bakery":["Ready-rolled puff pastry, 2 x 320g (check egg-free)","Whole milk, about 1.5L","Unsalted butter, 400g","Extra-mature vegetarian cheddar, 350g","Red Leicester or veggie Gruyère-style, 100g","Cranberry sauce","Horseradish cream (check egg-free)"],
-"Cupboard":["Sun-dried tomatoes in oil, 140g drained","Walnuts, 150g","Cooked peeled chestnuts, 180g","Breadcrumbs and panko, about 300g","Macaroni, 500g","Sesame or nigella seeds","Ground flaxseed","Semolina (optional)"],
+"Cupboard":["Sun-dried tomatoes in oil, 140g drained","Walnuts, 150g","Raw chestnuts in shells, 350g (gives about 180g peeled)","Breadcrumbs and panko, about 300g","Macaroni, 500g","Sesame or nigella seeds","Ground flaxseed","Semolina (optional)"],
 "Check the pantry":["Olive oil and rapeseed oil","Balsamic vinegar","Soy sauce","Apple cider vinegar","Tomato purée","Smoked paprika","Runny honey","Maple syrup or agave","Wholegrain or Dijon mustard","Plain flour","Nutmeg","Chilli flakes","Salt and black pepper","Baking parchment and foil"]};
 const $=s=>document.querySelector(s),esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
 let S={date:"2026-12-25",time:"14:00",done:{},extras:{}},view="tasks",save;
@@ -145,6 +147,7 @@ function render(){
   for(const o of[2,1])h+=`<h2>${dayName(o)}</h2><div class="card">${PREP[o].map(t=>task(t[0],t[1],t[2])).join("")}</div>`;
   h+=`<h2>${dayName(0)}</h2><div class="card"><small>Appliance plan, ${hm(at(-105))} to ${hm(at(0))}</small>${LANES.map(([l,b])=>`<div class="lane"><b>${l}</b><div class="track">${b.map(([s,e,t,c])=>`<div class="bar" style="background:${DISH[c][1]};left:${(s+105)/1.05}%;width:${(e-s)/1.05}%" title="${t} ${hm(at(s))}-${hm(at(e))}">${t}</div>`).join("")}</div></div>`).join("")}</div><div class="card">${DAY.slice(0,-1).map(t=>task(t[0],hm(at(t[1])),t[2])).join("")}</div><label id="finish" class="${S.done.D?"yes":""}"><span>Finish line, ${hm(at(0))}</span><strong>🎄 FOOD ON THE TABLE 🎄</strong><input type="checkbox" data-id="D" ${S.done.D?"checked":""}><span>${S.done.D?"Finished. Merry Christmas!":"Tick when everyone is served"}</span></label><small>Want the blueberry tart warm? Put it in the cooling oven now.</small>`;
  }else if(view==="shop"){
+  {const ids=shopIds();h+=`<div class="card"><b>${ids.filter(k=>S.done[k]).length} of ${ids.length} bought</b><small>The big shop task ticks itself when this is complete.</small></div>`}
   for(const[c,items]of Object.entries(SHOP))h+=`<h2>${c}</h2><div class="card">${items.map(i=>row("s_"+i.replace(/\W/g,""),"",i)).join("")}</div>`;
   h+=`<h2>Extras</h2><div class="card">${Object.entries(S.extras).filter(e=>e[1]).map(([k,v])=>row(k,"",v,"",`<button data-del="${k}" aria-label="Remove">✕</button>`)).join("")||"<small>Nothing added yet.</small>"}</div><div class="card set"><input id="new" placeholder="Add an item"><button id="add">Add item</button></div>`;
  }else h=Object.entries(DISH).filter(([k])=>k!=="g").map(([k,d])=>`<h2 style="color:${d[1]}">${d[0]}</h2><div class="card"><b>Ingredients</b><ul>${d[2].split("; ").map(x=>`<li>${esc(x)}</li>`).join("")}</ul><b>Method</b>${[...[2,1].flatMap(o=>PREP[o].map(t=>[t,dayName(o)+", "+t[1]])),...DAY.map(t=>[t,"On the day, "+hm(at(t[1]))])].filter(([t])=>HOW[t[0]][0].includes(k)).map(([t,w])=>`<small>${w}: ${t[2]}</small>${steps(HOW[t[0]][1])}`).join("")}</div>`).join("")+"<small>Serves 10. Vegetarian and Swaminarayan-friendly. Blueberry tart from mother-in-law.</small>";
@@ -152,8 +155,11 @@ function render(){
  if(view!=="menu")h+=`<p><button id="reset">Untick everything</button></p>`;
  $("#view").innerHTML=h;
 }
+const shopIds=()=>[...Object.values(SHOP).flat().map(i=>"s_"+i.replace(/\W/g,"")),...Object.keys(S.extras).filter(k=>S.extras[k])];
+function syncShop(){const all=shopIds().every(k=>S.done[k]);if(!!S.done.a!==all){S.done.a=all;save?.({done:{a:all}})}}
 function set(group,key,val){
  if(group)S[group][key]=val;else S[key]=val;
+ if(key!=="a"&&(group==="extras"||(group==="done"&&/^(s_|x)/.test(key))))syncShop();
  local();render();save?.(group?{[group]:{[key]:val}}:{[key]:val});
 }
 document.addEventListener("change",e=>{const t=e.target;
